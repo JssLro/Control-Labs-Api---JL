@@ -1,45 +1,63 @@
-# ControlLabs — Guía paso a paso (Sesiones 2 a 5)
+# ControlLabs — Guía paso a paso (Sesiones 1 a 5)
 
-Esta guía reproduce, en orden, lo que piden las sesiones 2, 3, 4 y 5 sobre el proyecto de la Sesión 1.
-Cada **módulo** termina con un commit (Conventional Commits). Cada **sesión** vive en su rama y se integra a `main` con un Pull Request.
+Repositorio destino (nuevo, vacío): `https://github.com/JssLro/Control-Labs-Api---JL.git`
 
-El código completo de cada paso está en este mismo repositorio: cada commit de `git log` es un paso de esta guía
-(`git show <hash>` te muestra exactamente qué archivos se crean o cambian).
+Cada **módulo** termina con un commit (Conventional Commits) y cada **sesión** vive en su rama, que se integra a `main` con un merge (o Pull Request) y se sube a GitHub.
+Cada commit de `git log` es un paso de esta guía: `git show <hash>` muestra qué archivos cambia.
+
+## 0. Dos formas de llegar al mismo resultado
+
+**Forma rápida (el historial ya está hecho).** Descomprime `ControlLabs_proyecto_completo.zip`, entra a la carpeta y:
+```bash
+git remote -v                       # ya apunta a origin = https://github.com/JssLro/Control-Labs-Api---JL.git
+git push -u origin main
+git push origin feat/migracion-typescript feat/middlewares-validacion feat/capa-servicios feat/prisma-postgresql
+```
+Si no te deja por autor o credenciales: `git config user.name "Tu Nombre"` y `git config user.email "tu@correo"`; GitHub pedirá login o token.
+Para cambiar el autor de los commits antes de subir: `git rebase -r --root --exec "git commit --amend --reset-author --no-edit"`.
+
+**Forma manual (hacerlo tú, módulo a módulo).** Sigue las sesiones 1 a 5 de abajo. El código de cada paso está en el proyecto entregado.
+
+Requisitos: `node -v && npm -v` (Node LTS) y Git instalado.
 
 ---
 
-## 0. Antes de empezar
+## SESIÓN 1 — Scaffold, .env y commit base
 
+### Módulo 1.1 — Proyecto base
 ```bash
-node -v && npm -v          # Node LTS
-git config user.name  "Tu Nombre"
-git config user.email "tu-correo@ejemplo.com"
-git status                 # debe estar limpio
-git switch main
-git pull --ff-only origin main
+mkdir control-labs-api && cd control-labs-api
+git init -b main
+git remote add origin https://github.com/JssLro/Control-Labs-Api---JL.git
+git config user.name "Tu Nombre"
+git config user.email "tu@correo"
+npm init -y
+npm install express dotenv cors
+npm install -D nodemon
+mkdir -p src/config src/controllers src/services src/models src/middlewares src/routes
 ```
+Crea (copiando del `ControlLabs_Sesion1.zip`): `server.js`, `src/app.js`, `.env.example`, `README.md`; en `package.json` pon `"main": "server.js"`, `"start": "node server.js"`, `"dev": "nodemon server.js"`.
+Copia `.env.example` a `.env` (el `.env` no se sube).
 
-No ejecutes `git init` otra vez: el repositorio ya existe.
-
-**Cómo subir lo de este proyecto a tu GitHub** (elige una opción):
-
-* **A. Repositorio vacío o nuevo.** Desde la carpeta del proyecto entregado:
-  ```bash
-  git remote add origin https://github.com/<tu-usuario>/<tu-repo>.git
-  git push -u origin main
-  git push origin feat/migracion-typescript feat/middlewares-validacion feat/capa-servicios feat/prisma-postgresql
-  ```
-* **B. Tu repositorio ya tiene el commit base de la Sesión 1.** Sigue los pasos de abajo en tu copia
-  (copiando los archivos indicados desde este proyecto) y haz los commits con los comandos de cada módulo.
-
-> Los commits de este proyecto están firmados con un autor genérico. Para cambiarlo antes de subir:
-> `git rebase -r --root --exec "git commit --amend --reset-author --no-edit"`
+`.gitignore` (escríbelo con un editor; el `echo "...\n..."` de la guía falla en PowerShell):
+```
+node_modules/
+.env
+```
+Prueba: `npm run dev` → `http://localhost:3000/api/v1/health`.
+```bash
+git add .
+git commit -m "feat(base): inicializa estructura base, variables .env y servidor Express para ControlLabs"
+git push -u origin main
+```
+Verifica en GitHub que **no** aparezcan `node_modules` ni `.env`.
 
 ---
 
 ## SESIÓN 2 — Migración a TypeScript y enrutamiento modular
 
 ```bash
+git switch main && git pull --ff-only origin main
 git switch -c feat/migracion-typescript
 ```
 
@@ -98,10 +116,12 @@ En el `POST`, header `Content-Type: application/json` (Thunder Client lo agrega 
 npm run build && git diff --check && git status
 git push -u origin feat/migracion-typescript
 ```
-Abre el **Pull Request** en GitHub (problema, solución, pruebas), intégralo a `main`, luego:
+Integra a `main`: abre el **Pull Request** en GitHub (problema, solución, pruebas) y fusiónalo, o hazlo local:
 ```bash
-git switch main && git pull --ff-only origin main
+git switch main && git merge --no-ff feat/migracion-typescript -m "Merge pull request: feat/migracion-typescript"
+git push origin main
 ```
+(Si fusionas por PR en GitHub: `git switch main && git pull --ff-only origin main`.)
 
 ---
 
@@ -148,7 +168,8 @@ git add . && git commit -m "feat(errors): agrega manejador global de errores, re
 En consola debe verse una línea `[AUDIT SENA]` por intento, incluso para los inválidos.
 
 ```bash
-git push -u origin feat/middlewares-validacion      # PR → merge → git switch main && git pull --ff-only origin main
+git push -u origin feat/middlewares-validacion
+git switch main && git merge --no-ff feat/middlewares-validacion -m "Merge pull request: feat/middlewares-validacion" && git push origin main
 ```
 
 > `verifyRole` (roles/RBAC) **no** se implementa aquí: la guía lo deja para cuando exista autenticación real.
@@ -210,7 +231,8 @@ PUT  /api/v1/loans/1/accept (2.ª vez)     → 409 CONFLICT
 ```
 
 ```bash
-git push -u origin feat/capa-servicios      # PR → merge → git switch main && git pull --ff-only origin main
+git push -u origin feat/capa-servicios
+git switch main && git merge --no-ff feat/capa-servicios -m "Merge pull request: feat/capa-servicios" && git push origin main
 ```
 
 ---
@@ -285,13 +307,15 @@ Los UUID de instructor y guarda del ejemplo (`c2eebc99-…`, `b1eebc99-…`) sí
 
 ```bash
 git add package-lock.json && git commit -m "chore(deps): agrega package-lock.json"
-git push -u origin feat/prisma-postgresql      # PR → merge a main
+git push -u origin feat/prisma-postgresql
+git switch main && git merge --no-ff feat/prisma-postgresql -m "Merge pull request: feat/prisma-postgresql" && git push origin main
 ```
 
 ---
 
 ## Notas y diferencias entre las guías
 
+* **Sesión 1 en JavaScript:** es lo que pide la guía; la Sesión 2 lo migra a TypeScript.
 * **Puerto:** Sesión 1 usa 3000; desde la Sesión 2 (`server.ts`) el valor por defecto es 5000.
 * **`server.ts` en la raíz:** el `tsconfig.json` entregado en la Sesión 2 compila `server.ts` + `src/**`, por eso `start` es `node dist/server.js` y `dev` es `tsx watch server.ts` (el texto de la guía menciona `src/server.ts`, pero los archivos entregados lo dejan en la raíz).
 * **`bd.sql`:** el `controllabs.sql` de la Sesión 4 incluye una tabla `loan_equipment` que el resto del material declara fuera del esquema. Aquí se usa el `bd.sql` del repositorio de referencia (sin esa tabla), coherente con `schema.prisma`.
